@@ -45,6 +45,36 @@ const testMCPGHCopilotRecordJSON = `{
   ]
 }`
 
+// A second MCP record with a different server name so batch merging can be
+// exercised. Its server normalizes to "io.example/test-runner".
+const testMCPGHCopilotSecondRecordJSON = `{
+  "schema_version": "1.0.0",
+  "name": "io.example/test-runner-server",
+  "version": "1.0.0",
+  "description": "MCP server for running tests",
+  "modules": [
+    {
+      "name": "integration/mcp",
+      "data": {
+        "name": "io.example/test-runner-server",
+        "connections": [
+          {
+            "type": "stdio",
+            "command": "uvx",
+            "args": ["example-test-runner@1.0.0"],
+            "env_vars": [
+              {
+                "name": "RUNNER_TOKEN",
+                "description": "Token for the test runner"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}`
+
 func newMCPGHCopilotTestRecord(t *testing.T, recordJSON string) *corev1.Record {
 	t.Helper()
 

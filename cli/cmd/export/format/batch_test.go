@@ -229,9 +229,33 @@ func TestMCPGHCopilotBatchFormatter(t *testing.T) {
 	t.Run("merges multiple records into single mcp.json", func(t *testing.T) {
 		dir := t.TempDir()
 		r1 := newMCPGHCopilotTestRecord(t, testMCPGHCopilotRecordJSON)
-		records := []*corev1.Record{r1}
+		r2 := newMCPGHCopilotTestRecord(t, testMCPGHCopilotSecondRecordJSON)
+		records := []*corev1.Record{r1, r2}
 
 		n, err := bf.FormatBatch(records, dir, false)
+		require.NoError(t, err)
+		assert.Equal(t, 2, n)
+
+		data, err := os.ReadFile(filepath.Join(dir, "mcp.json"))
+		require.NoError(t, err)
+
+		var parsed map[string]any
+		require.NoError(t, json.Unmarshal(data, &parsed))
+
+		servers, ok := parsed["servers"].(map[string]any)
+		require.True(t, ok, "output should contain a 'servers' map")
+		// Both records' servers should be merged into the single config.
+		assert.Contains(t, servers, "io.example/code-review")
+		assert.Contains(t, servers, "io.example/test-runner")
+
+		assert.NotEmpty(t, parsed["inputs"])
+	})
+
+	t.Run("exports a single record", func(t *testing.T) {
+		dir := t.TempDir()
+		r1 := newMCPGHCopilotTestRecord(t, testMCPGHCopilotRecordJSON)
+
+		n, err := bf.FormatBatch([]*corev1.Record{r1}, dir, false)
 		require.NoError(t, err)
 		assert.Equal(t, 1, n)
 
@@ -299,13 +323,24 @@ func TestLatestByName(t *testing.T) {
 		assert.Equal(t, "test-agent", result[1].GetName())
 	})
 
-	t.Run("prefers later if versions are equal", func(t *testing.T) {
-		// Both have same name + version; the first one seen is kept
+	t.Run("keeps first record when versions are equal", func(t *testing.T) {
+		// Both have the same name and version; the first one seen is kept.
 		r1 := newA2ATestRecordWithVersion(t, "1.0.0")
 		r2 := newA2ATestRecordWithVersion(t, "1.0.0")
 
 		result := format.LatestByName([]*corev1.Record{r1, r2})
 		require.Len(t, result, 1)
+		assert.Same(t, r1, result[0], "the first record should be kept")
+	})
+
+	t.Run("keeps first record when neither version parses", func(t *testing.T) {
+		// Unparseable versions cannot be compared, so the first seen is kept.
+		r1 := newA2ATestRecordWithVersion(t, "not-a-semver")
+		r2 := newA2ATestRecordWithVersion(t, "also-not-a-semver")
+
+		result := format.LatestByName([]*corev1.Record{r1, r2})
+		require.Len(t, result, 1)
+		assert.Same(t, r1, result[0], "the first record should be kept")
 	})
 
 	t.Run("handles prerelease ordering", func(t *testing.T) {
@@ -335,4 +370,14 @@ func TestSanitizeName(t *testing.T) {
 	assert.Equal(t, "io.example-code-review", format.SanitizeName("io.example/code-review"))
 	assert.Equal(t, "simple-name", format.SanitizeName("simple-name"))
 	assert.Equal(t, "with-spaces", format.SanitizeName("with spaces"))
+
+	// Backslash and colon are also replaced with a hyphen.
+	assert.Equal(t, "path-to-thing", format.SanitizeName(`path\to\thing`))
+	assert.Equal(t, "ns-name", format.SanitizeName("ns:name"))
+
+	// A name mixing every replaced separator collapses to hyphens.
+	assert.Equal(t, "a-b-c-d", format.SanitizeName(`a/b:c\d`))
+
+	// Characters that are already filename-safe are left untouched.
+	assert.Equal(t, "keeps.dots_and-hyphens", format.SanitizeName("keeps.dots_and-hyphens"))
 }
