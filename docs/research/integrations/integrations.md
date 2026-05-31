@@ -2,7 +2,7 @@
 
 ## Overview
 
-This documents outlines research details of ADS integration support options with third-party services.
+This document outlines research details of ADS integration support options with third-party services.
 
 ## Goal
 
@@ -12,7 +12,7 @@ This documents outlines research details of ADS integration support options with
 
 ## Methodology
 
-All workflows try encapsulate three important aspecs in order to support this goal.
+All workflows try to encapsulate three important aspects in order to support this goal.
 
 - **Schema Extensions** - Focus only on the data, its contents and structure, e.g. LLMs, Prompts, A2A, MCP servers. Use the findings to define required OASF Record extensions.
 - **Data Extractors and Transformers** - Provide logic that reads, extracts, and transforms the data into service-specific artifacts that can be used with given services, eg. VSCode Copilot and Continue.

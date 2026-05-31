@@ -20,7 +20,7 @@ with valid SPIFFE identities.
 
 ### External Access
 
-For external access to the Directory Service, its a prerequisite to deploy the
+For external access to the Directory Service, it's a prerequisite to deploy the
 [oidc-gateway](https://github.com/agntcy/oidc-gateway) separately. The
 oidc-gateway provides:
 

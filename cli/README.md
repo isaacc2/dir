@@ -6,7 +6,7 @@ Command-line tools for the AGNTCY Directory.
 - **Routing** — Publish, unpublish, list, and search records across the network.
 - **Integrity** — Sign, verify, and validate artifacts.
 - **Import** — Bulk-import records into the store.
-- **Naming** — Domain verification (verify, check, list).
+- **Naming** — Domain verification (verify).
 - **Sync** — Sync records between nodes.
 - **Events** — Stream directory events (listen).
 - **MCP** — Run an MCP server for AI/agent tooling.

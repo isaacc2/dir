@@ -1,6 +1,6 @@
 # [RFC] SPIFFE Protocol Integration for Directory Security Schema
 
-*Note: this RFC template follows HashiCrop RFC format described [here](https://works.hashicorp.com/articles/rfc-template)*
+*Note: this RFC template follows HashiCorp RFC format described [here](https://works.hashicorp.com/articles/rfc-template)*
 
 |               |                                             |
 | ------------- | ------------------------------------------- |
